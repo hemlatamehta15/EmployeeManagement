@@ -17,12 +17,20 @@ namespace EmployeeApp.Web.Controllers
         // GET: Add Salary
         public IActionResult AddSalary(int employeeId)
         {
-            var model = new EmployeeSalaryDto
+            EmployeeSalaryDto model = new EmployeeSalaryDto();
+            try
             {
-                EmployeeId = employeeId,
-                SalaryDate = DateTime.Today
-            };
-
+                _logger.LogInformation("Add salary for employee method called.");
+                model = new EmployeeSalaryDto
+                {
+                    EmployeeId = employeeId,
+                    SalaryDate = DateTime.Today
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred in AddSalary");
+            }
             return View(model);
         }
 
@@ -31,34 +39,48 @@ namespace EmployeeApp.Web.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddSalary(EmployeeSalaryDto model)
         {
-            if (!ModelState.IsValid)
-                return View(model);
-            int year = model.SalaryDate.Year;
-            int month = model.SalaryDate.Month;
-
-            bool exists = await _salaryService
-                .SalaryExistsAsync(model.EmployeeId, year, month);
-
-            if (exists)
+            try
             {
-                ModelState.AddModelError(
-                    "",
-                    "Salary for this employee and month already exists."
-                );
+                _logger.LogInformation("Add salary for employee post method called.");
+                if (!ModelState.IsValid)
+                    return View(model);
+                int year = model.SalaryDate.Year;
+                int month = model.SalaryDate.Month;
+
+                bool exists = await _salaryService
+                    .SalaryExistsAsync(model.EmployeeId, year, month);
+
+                if (exists)
+                {
+                    ModelState.AddModelError(
+                        "",
+                        "Salary for this employee and month already exists."
+                    );
+                    return View(model);
+                }
+                await _salaryService.AddAsync(model);
+                return RedirectToAction("Index", "Employee");
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred in AddSalary post method");
                 return View(model);
             }
-
-            await _salaryService.AddAsync(model);
-
-            return RedirectToAction("Index", "Employee");
-            
         }
         // Load salary modal (Partial View)
         public async Task<IActionResult> CurrentYearSalary(int employeeId)
         {
-            var salaries = await _salaryService
-                .GetCurrentYearSalaryAsync(employeeId);
-
+            List<EmployeeSalaryDto> salaries = new List<EmployeeSalaryDto>();
+            try
+            {
+                _logger.LogInformation("Called CurrentYearSalary method.");
+                salaries = await _salaryService
+            .GetCurrentYearSalaryAsync(employeeId);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error occurred in CurrentYearSalary");
+            }
             return PartialView("_EmployeeSalaryList", salaries);
         }
     }

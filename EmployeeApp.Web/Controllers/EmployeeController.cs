@@ -73,7 +73,7 @@ namespace EmployeeApp.Web.Controllers
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while fetching employee for Edit");
+                _logger.LogError(ex, "Error occurred while fetching employee.");
             }
             return PartialView("_EmployeeEdit", employee);
         }
@@ -85,13 +85,12 @@ namespace EmployeeApp.Web.Controllers
             try
             {
                 _logger.LogInformation("Post Edit employee");
-               // model.CreatedDate = model.CreatedDate;
                 await _employeeService.UpdateAsync(model);
                 _logger.LogInformation("Employee edited for Edit employee");
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error occurred while Updating employee for Edit");
+                _logger.LogError(ex, "Error occurred while Updating employee.");
             }
             return Json(true);
         }

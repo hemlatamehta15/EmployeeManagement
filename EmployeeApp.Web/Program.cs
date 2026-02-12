@@ -1,11 +1,8 @@
-using EmployeeApp.Application.Mappings;
 using EmployeeApp.Application.Services;
 using EmployeeApp.Core.Interfaces;
 using EmployeeApp.Infrastructure.Data;
 using EmployeeApp.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using System;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -42,6 +39,6 @@ app.UseAuthorization();
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Employee}/{action=Index}/{id?}");
+    pattern: "{controller=Employee}/{action=Index}");
 
 app.Run();

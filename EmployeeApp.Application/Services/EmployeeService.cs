@@ -2,12 +2,7 @@
 using EmployeeApp.Application.DTOS;
 using EmployeeApp.Core.Entities;
 using EmployeeApp.Core.Interfaces;
-using Microsoft.EntityFrameworkCore;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using Microsoft.Extensions.Logging;
 
 namespace EmployeeApp.Application.Services
 {
@@ -15,34 +10,72 @@ namespace EmployeeApp.Application.Services
     {
         private readonly IEmployeeRepository _repo;
         private readonly IMapper _mapper;
-
-        public EmployeeService(IEmployeeRepository repo, IMapper mapper)
+        private readonly ILogger<EmployeeService> _logger;
+        public EmployeeService(IEmployeeRepository repo, IMapper mapper, ILogger<EmployeeService> logger)
         {
             _repo = repo;
             _mapper = mapper;
+            _logger = logger;
         }
 
         public async Task<List<EmployeeDto>> GetEmployees()
         {
-            var data = await _repo.GetAllAsync();
-            return _mapper.Map<List<EmployeeDto>>(data);
+            try
+            {
+                _logger.LogInformation("Called GetEmployees");
+                var data = await _repo.GetAllAsync();
+                return _mapper.Map<List<EmployeeDto>>(data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while fetching Employee from repository.");
+                throw;
+            }
         }
         public async Task<EmployeeDto> GetByIdAsync(int id)
         {
-            var data = await _repo.GetByIdAsync(id);
-            return _mapper.Map<EmployeeDto>(data);
+            try
+            {
+                _logger.LogInformation("Called GetByIdAsync");
+                var data = await _repo.GetByIdAsync(id);
+                return _mapper.Map<EmployeeDto>(data);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while fetching Employee by Id.");
+                throw;
+            }
         }
 
         public async Task AddAsync(EmployeeDto employeeDto)
         {
-            Employee employee = _mapper.Map<Employee>(employeeDto);
-            await _repo.AddAsync(employee);
+            try
+            {
+                _logger.LogInformation("Called AddAsync");
+                Employee employee = _mapper.Map<Employee>(employeeDto);
+                await _repo.AddAsync(employee);
+            
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while AddAsync.");
+                throw;
+            }
         }
 
         public async Task UpdateAsync(EmployeeDto employeeDto)
         {
-            Employee employee = _mapper.Map<Employee>(employeeDto);
-            await _repo.UpdateAsync(employee);
+            try
+            {
+                _logger.LogInformation("Called UpdateAsync");
+                Employee employee = _mapper.Map<Employee>(employeeDto);
+                await _repo.UpdateAsync(employee);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error while UpdateAsync.");
+                throw;
+            }
         }
     }
 }
